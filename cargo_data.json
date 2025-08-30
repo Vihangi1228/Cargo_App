@@ -1,0 +1,31 @@
+{
+  "123456": {
+    "service": "DHL",
+    "eta": "2025-06-28",
+    "customer": {
+      "name": "John Doe",
+      "email": "john@example.com",
+      "phone": "+94 71 234 5678",
+      "address": "123 Main Street, Colombo, Sri Lanka"
+    },
+    "item": {
+      "name": "Wireless Headphones",
+      "quantity": 1,
+      "price": "$59.99",
+      "weight": "1.2kg"
+    },
+    "updates": [
+      {
+        "status": "Out for Delivery",
+        "location": "Colombo, Sri Lanka",
+        "timestamp": "2025-06-24 09:00"
+      },
+      {
+        "status": "In Transit",
+        "timestamp": "2024-06-25 14:22",
+        "location": "Colombo Port",
+        "note": "Container cleared customs"
+      }
+    ]
+  }
+}

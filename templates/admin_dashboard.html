@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Dashboard - Cargo Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #29b6f6;
+      --secondary: #00e5ff;
+      --gradient: linear-gradient(to right, #29b6f6, #00e5ff);
+      --bg: #f2fbff;
+      --card: #ffffff;
+      --shadow: rgba(0, 0, 0, 0.08);
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Urbanist', sans-serif;
+      background: url('https://i.pinimg.com/originals/ab/0c/85/ab0c85f4f625a6b565440f40f092edff.gif') no-repeat center center fixed;
+      background-size: cover;
+      margin: 0;
+      padding-top: 80px;
+      color: #222;
+      min-height: 100vh;
+    }
+
+    .navbar {
+      font-family: 'Poppins', sans-serif;
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: var(--gradient);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      box-shadow: 0 4px 10px var(--shadow);
+      z-index: 1000;
+    }
+
+    .navbar .logo img {
+      height: 40px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-links a {
+      margin-left: 25px;
+      text-decoration: none;
+      color: white;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+    }
+
+    .box-section {
+      background-color: #ffffffee;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px var(--shadow);
+      padding: 25px 30px;
+      margin-bottom: 35px;
+      transition: all 0.3s ease;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .box-section:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: var(--primary);
+      margin-bottom: 20px;
+    }
+
+    form {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    select, input[type="text"] {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      min-width: 160px;
+      font-size: 15px;
+      font-family: 'Roboto Mono', monospace;
+    }
+
+    button {
+      padding: 12px 28px;
+      border: none;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      color: white;
+      font-weight: 600;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s ease-in-out;
+      text-align: center;
+      font-size: 15px;
+      box-shadow: 0 6px 15px rgba(79, 172, 254, 0.4);
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      margin-top: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 15px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 16px;
+    }
+
+    thead tr {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    th {
+      padding: 16px 22px;
+      text-align: left;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    tbody tr {
+      background: #ffffffcc;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px var(--shadow);
+      transition: transform 0.2s ease;
+    }
+
+    tbody tr:hover {
+      transform: scale(1.01);
+      background-color: #f1fbff;
+    }
+
+    td {
+      padding: 18px 22px;
+      font-size: 16px;
+      vertical-align: top;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      background-color: #d1f7ff;
+      border-left: 5px solid var(--primary);
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .danger {
+      background: #ff5b5b;
+    }
+
+    .danger:hover {
+      background: #ff1c1c;
+    }
+
+    .actions form {
+      margin-bottom: 10px;
+    }
+
+    .actions button {
+      width: 100%;
+      margin-top: 5px;
+      border-radius: 30px;
+      padding: 10px 25px;
+      font-size: 14px;
+    }
+
+    .actions form button[type="submit"]:not(.danger) {
+      background: #00c896;
+    }
+
+    .actions form button[type="submit"]:not(.danger):hover {
+      background: #009f77;
+    }
+
+    #bulk-warning-msg {
+      margin-top: 15px;
+      color: #d97706;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* Modal styles */
+    .modal-overlay {
+      position: fixed;
+      top:0; left:0; right:0; bottom:0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 3000;
+    }
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 25px 30px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      font-family: 'Poppins', sans-serif;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    }
+    .modal-content p {
+      font-size: 18px;
+      margin-bottom: 25px;
+      color: #222;
+    }
+    .modal-buttons button {
+      margin: 0 10px;
+      padding: 10px 28px;
+      font-size: 16px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s ease;
+    }
+    #confirm-yes {
+      background: #22c55e; /* green */
+      color: white;
+    }
+    #confirm-yes:hover {
+      background: #16a34a;
+    }
+    #confirm-no {
+      background: #ef4444; /* red */
+      color: white;
+    }
+    #confirm-no:hover {
+      background: #b91c1c;
+    }
+
+    /* Success message modal */
+    #success-modal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.3);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 4000;
+    }
+    #success-modal .modal-content {
+      background: #22c55e; /* green */
+      color: white;
+      padding: 20px 40px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+      text-align: center;
+      max-width: 300px;
+      width: 90%;
+    }
+
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">
+      <a href="/home">
+        <img src="https://on5.cargotrack.ro/assets/project/cargotrack/images/logo.png" alt="Cargo Tracker Logo" />
+      </a>
+    </div>
+    <div class="nav-links">
+      <a href="/admin">Admin Portal</a>
+      <a href="/manage-users">Manage Users</a>
+      <a href="/admin_logout">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <section class="box-section">
+      <h2>🔎 Search & Filter</h2>
+      <form method="GET">
+        <label>Batch:</label>
+        <select name="batch_number">
+          <option value="">-- All Batches --</option>
+          {% for b in batch_numbers %}
+            <option value="{{ b }}" {% if b == selected_batch %}selected{% endif %}>{{ b }}</option>
+          {% endfor %}
+        </select>
+
+        <label>Status:</label>
+        <select name="status">
+          <option value="">-- All Statuses --</option>
+          {% for s in statuses %}
+            <option value="{{ s }}" {% if s == selected_status %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+
+        <button type="submit">🔍 Filter</button>
+      </form>
+    </section>
+
+    <section class="box-section">
+      <h2>📋 Shipment Status Table</h2>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="selectAll"></th>
+              <th>Tracking ID</th>
+              <th>Customer</th>
+              <th>Item</th>
+              <th>Latest Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req, latest, upcoming in results %}
+            <tr>
+              <td>
+                {% if upcoming %}
+                <input type="checkbox" name="selected_ids"
+                       value="{{ req.tracking_id }}"
+                       data-current-status="{{ latest.trackingStatus if latest else '' }}"
+                       data-upcoming='{{ upcoming | tojson }}'>
+                {% endif %}
+              </td>
+              <td>{{ req.tracking_id }}</td>
+              <td>{{ req.customerName }}<br>{{ req.customerEmail }}<br>{{ req.customerPhone }}</td>
+              <td>{{ req.item }}<br>{{ req.weight }} kg</td>
+              <td>
+                {% if latest %}
+                  <div class="status-badge">
+                    {{ STATUS_TIMELINE[latest.trackingStatus] }} {{ latest.trackingStatus }}
+                  </div>
+                  <div><strong>{{ latest.timestamp.strftime("%Y-%m-%d %H:%M") }}</strong></div>
+                  <div>{{ latest.location }}</div>
+                  <div>{{ latest.note }}</div>
+                {% else %}
+                  <span class="status-badge" style="background:#ffe0e0; border-left-color: var(--danger);">No Status</span>
+                {% endif %}
+              </td>
+              <td class="actions">
+                {% if upcoming %}
+                <form method="POST" action="/admin/dashboard" onsubmit="return confirm('Are you sure you want to change the status?')">
+                  <input type="hidden" name="tracking_id" value="{{ req.tracking_id }}">
+                  <select name="new_status" required>
+                    <option value="">-- Next Status --</option>
+                    {% for s in upcoming %}
+                      <option value="{{ s }}">{{ STATUS_TIMELINE[s] }} {{ s }}</option>
+                    {% endfor %}
+                  </select>
+                  <input type="text" name="location" placeholder="Location" required>
+                  <input type="text" name="note" placeholder="Note">
+                  <button type="submit">✔ Update</button>
+                </form>
+                {% else %}
+                  <span>✅ Delivered</span>
+                {% endif %}
+
+                <form method="POST" action="/admin/dashboard" onsubmit="return confirm('Delete this record?')">
+                  <input type="hidden" name="delete_tracking_id" value="{{ req.tracking_id }}">
+                  <button type="submit" class="danger">🗑 Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="box-section">
+      <h2>🚀 Bulk Status Update</h2>
+      <form method="POST" action="/admin/dashboard" id="bulkUpdateForm" onsubmit="return confirm('Apply selected status to all chosen records?')">
+        <input type="hidden" name="bulk_mode" value="true">
+        <input type="hidden" name="selected_ids" id="selected_ids_input">
+        <select name="bulk_status" id="bulkStatusSelect" disabled required>
+          <option value="">-- Select Status --</option>
+        </select>
+        <input type="text" name="bulk_location" placeholder="Location" required>
+        <input type="text" name="bulk_note" placeholder="Note">
+        <button type="submit" disabled>✅ Apply to Selected</button>
+      </form>
+      <div id="bulk-warning-msg"></div>
+    </section>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-overlay">
+    <div class="modal-content">
+      <p id="confirm-modal-message"></p>
+      <div class="modal-buttons">
+        <button id="confirm-yes">Confirm</button>
+        <button id="confirm-no">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Success message modal -->
+  <div id="success-modal" class="modal-overlay">
+    <div class="modal-content" id="success-modal-content"></div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    // --- Bulk Status Logic ---
+    const checkboxes = document.querySelectorAll('input[name="selected_ids"]');
+    const bulkStatusSelect = document.getElementById('bulkStatusSelect');
+    const bulkUpdateButton = document.querySelector('#bulkUpdateForm button[type="submit"]');
+    const hiddenSelectedIdsInput = document.getElementById('selected_ids_input');
+    const warningMsg = document.getElementById('bulk-warning-msg');
+    const STATUS_TIMELINE = {{ status_timeline_json | safe }};
+    const timelineKeys = Object.keys(STATUS_TIMELINE);
+
+    function clearBulkStatusOptions() {
+      bulkStatusSelect.innerHTML = '<option value="">-- Select Status --</option>';
+    }
+
+    function populateBulkStatusOption(upcomingStatuses) {
+      clearBulkStatusOptions();
+      upcomingStatuses.forEach(status => {
+        const option = document.createElement('option');
+        option.value = status;
+        option.textContent = STATUS_TIMELINE[status] + ' ' + status;
+        bulkStatusSelect.appendChild(option);
+      });
+    }
+
+    function checkSelectedStatuses() {
+      const selectedCheckboxes = Array.from(checkboxes).filter(cb => cb.checked);
+      const selectedIds = selectedCheckboxes.map(cb => cb.value);
+      hiddenSelectedIdsInput.value = selectedIds.join(',');
+
+      if (selectedCheckboxes.length === 0) {
+        bulkStatusSelect.disabled = true;
+        bulkUpdateButton.disabled = true;
+        clearBulkStatusOptions();
+        warningMsg.textContent = '';
+        return;
+      }
+
+      const statuses = selectedCheckboxes.map(cb => cb.getAttribute('data-current-status'));
+      const firstStatus = statuses[0];
+      const allSame = statuses.every(s => s === firstStatus && s);
+
+      if (!allSame || !firstStatus) {
+        bulkStatusSelect.disabled = true;
+        bulkUpdateButton.disabled = true;
+        clearBulkStatusOptions();
+        warningMsg.textContent = '⚠️ Selected rows have different or missing current statuses.';
+        return;
+      }
+
+      const currentIndex = timelineKeys.indexOf(firstStatus);
+      if (currentIndex !== -1 && currentIndex < timelineKeys.length - 1) {
+        const upcomingStatuses = timelineKeys.slice(currentIndex + 1);
+        populateBulkStatusOption(upcomingStatuses);
+        bulkStatusSelect.disabled = false;
+        bulkUpdateButton.disabled = false;
+        warningMsg.textContent = '';
+      } else {
+        bulkStatusSelect.disabled = true;
+        bulkUpdateButton.disabled = true;
+        clearBulkStatusOptions();
+        warningMsg.textContent = '⚠️ No future statuses available for bulk update.';
+      }
+    }
+
+    checkboxes.forEach(cb => cb.addEventListener('change', checkSelectedStatuses));
+    checkSelectedStatuses();
+
+    // --- Custom Confirm Modal ---
+    (() => {
+      const modal = document.getElementById('confirm-modal');
+      const messageEl = document.getElementById('confirm-modal-message');
+      const yesBtn = document.getElementById('confirm-yes');
+      const noBtn = document.getElementById('confirm-no');
+
+      let activeForm = null;
+
+      document.querySelectorAll('form').forEach(form => {
+        const onsubmitAttr = form.getAttribute('onsubmit') || '';
+        if (onsubmitAttr.includes('confirm(')) {
+          form.removeAttribute('onsubmit');
+
+          form.addEventListener('submit', e => {
+            e.preventDefault();
+            const msgMatch = onsubmitAttr.match(/confirm\(['"](.+?)['"]\)/);
+            const msg = msgMatch ? msgMatch[1] : "Are you sure?";
+            showConfirmModal(msg, form);
+          });
+        }
+      });
+
+      function showConfirmModal(message, form) {
+        messageEl.textContent = message;
+        activeForm = form;
+        modal.style.display = 'flex';
+      }
+
+      yesBtn.onclick = () => {
+        modal.style.display = 'none';
+        if (activeForm) activeForm.submit();
+      };
+
+      noBtn.onclick = () => {
+        modal.style.display = 'none';
+        activeForm = null;
+      };
+
+      modal.addEventListener('click', e => {
+        if (e.target === modal) {
+          modal.style.display = 'none';
+          activeForm = null;
+        }
+      });
+    })();
+
+    // --- Auto Show Success Modal from Flask Flash ---
+    window.addEventListener('DOMContentLoaded', () => {
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            {% if category == 'success' %}
+              const modal = document.getElementById('success-modal');
+              const content = document.getElementById('success-modal-content');
+              content.textContent = "{{ message }}";
+              modal.style.display = 'flex';
+              setTimeout(() => {
+                modal.style.display = 'none';
+              }, 3000);
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    });
+  </script>
+
+</body>
+</html>

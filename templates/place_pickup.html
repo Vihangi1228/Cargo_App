@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Place a Pickup</title>
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #29b6f6;
+      --secondary: #00e5ff;
+      --gradient: linear-gradient(to right, #29b6f6, #00e5ff);
+      --bg: #f2fbff;
+      --card: #ffffff;
+      --shadow: rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Urbanist', sans-serif;
+      background: url('https://i.pinimg.com/originals/ab/0c/85/ab0c85f4f625a6b565440f40f092edff.gif') no-repeat center center fixed;
+      background-size: cover;
+      padding-top: 80px;
+      color: #222;
+    }
+
+    .navbar {
+      font-family: 'Poppins', sans-serif;
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: var(--gradient);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      z-index: 1000;
+      box-shadow: 0 4px 10px var(--shadow);
+    }
+
+    .navbar .logo img {
+      height: 40px;
+    }
+
+    .navbar .nav-links a {
+      margin-left: 25px;
+      text-decoration: none;
+      color: white;
+      font-weight: 600;
+      font-size: 15px;
+      transition: opacity 0.3s ease;
+    }
+
+    .navbar .nav-links a:hover {
+      opacity: 0.85;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 30px auto;
+      background: var(--card);
+      padding: 40px 50px;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px var(--shadow);
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--primary);
+      margin-bottom: 30px;
+      font-size: 36px;
+    }
+
+    form .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      transition: 0.3s;
+      font-family: 'Urbanist', sans-serif;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(41, 182, 246, 0.25);
+    }
+
+    .other-input {
+      margin-top: 10px;
+      display: none;
+      animation: fadeIn 0.3s ease-in-out forwards;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    button {
+      font-family: 'Urbanist', sans-serif;
+      width: 100%;
+      padding: 14px;
+      font-size: 17px;
+      font-weight: 600;
+      border: none;
+      border-radius: 50px;
+      background: var(--gradient);
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(41, 182, 246, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: linear-gradient(to right, #00c9ff, #92fe9d);
+      transform: scale(1.02);
+    }
+
+    .delivery-info {
+      max-width: 900px;
+      margin: 40px auto;
+      background: #ffffffcc;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .delivery-info h2 {
+      text-align: center;
+      font-size: 30px;
+      color: #007acc;
+      margin-bottom: 20px;
+    }
+
+    .delivery-info .columns {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+    }
+
+    .delivery-info .column {
+      flex: 1;
+      min-width: 200px;
+      padding: 20px;
+    }
+
+    .delivery-info ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .delivery-info li {
+      font-size: 16px;
+      margin-bottom: 10px;
+      position: relative;
+      padding-left: 25px;
+    }
+
+    .delivery-info li::before {
+      /* content: "🌍"; */
+      content: "\1F4CD";
+      position: absolute;
+      left: 0;
+    }
+       
+    .popup-alert {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: #ef4444;
+        color: white;
+        padding: 20px 30px;
+        border-radius: 12px;
+        font-weight: 600;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        z-index: 9999;
+        animation: fadeInOut 4s forwards;
+        text-align: center;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .columns {
+        flex-direction: column;
+      }
+    }
+  </style>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  function handleItemChange(select) {
+    const customInput = document.getElementById("custom_item_group");
+    if (select.value === "Other") {
+      customInput.style.display = "block";
+    } else {
+      customInput.style.display = "none";
+      document.getElementById("custom_item").value = "";
+    }
+  }
+
+  function showPopup(message) {
+    const popup = document.createElement('div');
+    popup.className = 'popup-alert';
+    popup.textContent = message;
+    document.body.appendChild(popup);
+    setTimeout(() => popup.remove(), 4000);
+  }
+
+    function isFormValid() {
+    const weightInput = document.getElementById("item_weight").value.trim();
+    const weight = parseFloat(weightInput);
+    const dateInput = document.getElementById("pickup_date").value;
+    const date = new Date(dateInput);
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+
+    if (!weightInput || isNaN(weight)) {
+        showPopup("⚠️ Please enter a valid item weight.");
+        return false;
+    }
+
+    if (weight <= 0) {
+        showPopup("⚠️ Item weight must be greater than 0.");
+        return false;
+    }
+
+    if (!dateInput || isNaN(date.getTime()) || date < now) {
+        showPopup("📅 Pickup date must be today or a future date.");
+        return false;
+    }
+
+    return true;
+    }
+
+  $(document).ready(function () {
+    $('form').on('submit', function (event) {
+      event.preventDefault();
+
+        if (!isFormValid()) return;
+
+        const formData = $(this).serialize();
+        $.post('/pickup', formData, function (response) {
+            if (response.status === "success") {
+            showPopup("✅ Request received! Tracking ID: " + response.tracking_id);
+            window.open(response.pdf_url, "_blank");
+            $('form')[0].reset();
+            $('#custom_item_group').hide();
+            } else {
+            showPopup("❌ Submission failed. Try again later.");
+            }
+        }).fail(function () {
+            showPopup("❌ Server error. Please try again.");
+        });
+    });
+  });
+</script>
+
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">
+      <a href="/home"><img src="https://on5.cargotrack.ro/assets/project/cargotrack/images/logo.png" alt="Logo" /></a>
+    </div>
+    <div class="nav-links">
+      <a href="/admin">Admin Portal</a>
+      <a href="/pickup">Place A Pick Up</a>
+      <a href="/contact">Contact Us</a>
+      <a href="/logout">Logout</a>
+    </div>
+  </nav>
+
+  <!-- Pickup Form -->
+  <div class="container">
+    <h1>🚚 Place a Pickup Request</h1>
+    <form method="POST" action="/pickup">
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" required />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" required />
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" pattern="[0-9]{10,15}" required />
+      </div>
+
+      <div class="form-group">
+        <label for="pickup_address">Pickup Address</label>
+        <textarea id="pickup_address" name="pickup_address" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="pickup_date">Pickup Date</label>
+        <input type="date" id="pickup_date" name="pickup_date" required />
+      </div>
+
+      <div class="form-group">
+        <label for="pickup_time">Pickup Time</label>
+        <input type="time" id="pickup_time" name="pickup_time" required />
+      </div>
+
+      <div class="form-group">
+        <label for="item_name">Select Item</label>
+        <select id="item_name" name="item_name" onchange="handleItemChange(this)" required>
+          <option value="">-- Select an item --</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Documents">Documents</option>
+          <option value="Food">Food</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group other-input" id="custom_item_group">
+        <label for="custom_item">Enter Custom Item</label>
+        <input type="text" id="custom_item" name="custom_item" />
+      </div>
+
+      <div class="form-group">
+        <label for="item_weight">Item Weight (kg)</label>
+        <input type="number" id="item_weight" name="item_weight" step="0.1" required />
+      </div>
+
+      <div class="form-group">
+        <label for="notes">Additional Notes (optional)</label>
+        <textarea id="notes" name="notes"></textarea>
+      </div>
+
+      <button type="submit">🚀 Submit Pickup Request</button>
+    </form>
+  </div>
+
+  <!-- Delivery Coverage Info -->
+  <div class="delivery-info">
+    <h2>🌎 Where We Deliver</h2>
+    <div class="columns">
+      <div class="column">
+        <h3>🚚 Local Zones</h3>
+        <br>
+        <ul>
+          <li>Colombo</li>
+          <li>Kandy</li>
+          <li>Galle</li>
+          <li>Negombo</li>
+          <li>Kurunegala</li>
+        </ul>
+      </div>
+      <div class="column">
+        <h3>✈️ International</h3>
+        <br>
+        <ul>
+          <li>India</li>
+          <li>UK</li>
+          <li>USA</li>
+          <li>Germany</li>
+          <li>Canada</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

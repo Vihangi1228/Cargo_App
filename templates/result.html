@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tracking Result</title>
+</head>
+<body>
+    <h1>Tracking Result for ID: {{ tracking_id }}</h1>
+    {% if cargo %}
+        <p><strong>Status:</strong> {{ cargo.status }}</p>
+        <p><strong>Location:</strong> {{ cargo.location }}</p>
+    {% else %}
+        <p>No cargo found with that ID.</p>
+    {% endif %}
+    <br>
+    <a href="/">Back to Home</a>
+</body>
+</html>
